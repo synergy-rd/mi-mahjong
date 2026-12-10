@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="es">
+<head data-k>
+<meta charset="utf-8" data-k>
+<meta name="viewport" content="width=device-width, initial-scale=1" data-k>
+<title>Mi Mah Jongg</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0f5b4b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Mah Jongg">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<meta name="claude:search" content="Asistente personal en español para jugar Mah Jongg americano. Cargas las fichas de tu mano tocándolas, eliges una o varias jugadas de tu carta y la app te dice qué fichas te faltan, cuáles te sobran y qué pasar en el Charleston. Incluye editor para cargar las jugadas de la carta y una guía para principiantes." data-k>
+<link rel="preconnect" href="https://fonts.googleapis.com" data-k>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Nunito+Sans:wght@400;600;700;800&display=swap" rel="stylesheet" data-k>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@900&text=%E6%9D%B1%E5%8D%97%E8%A5%BF%E5%8C%97%E4%B8%80%E4%BA%8C%E4%B8%89%E5%9B%9B%E4%BC%8D%E5%85%AD%E4%B8%83%E5%85%AB%E4%B9%9D%E8%90%AC&display=swap" rel="stylesheet" data-k>
+<style data-k>
+/* VOICE: amable y clara, como una compañera de mesa que te sopla la jugada
+   IDEA: el tapete verde con tus fichas de marfil y la carta de jugadas al lado
+   PICTURE: tu mano de fichas reales (con canto de color) es lo primero que ves
+   COLOUR+TYPE: tapete jade, fichas marfil, tintas de la carta verde/rojo/azul; Outfit + Nunito Sans
+   LAYOUT: banda tapete con la mano y la paleta; debajo jugadas seguidas, resumen y sugerencias */
+:root{color-scheme:light dark;--bg:light-dark(#f7f7f4,#0c1613);--ink:light-dark(#14211d,#e8efe9);--mut:light-dark(#5b6b65,#9db0a8);--felt:light-dark(#0f5b4b,#0a3a30);--felt2:light-dark(#0c4b3e,#082f27);--card:light-dark(#fff,#13221d);--line:light-dark(#dfe4df,#22362f);--ivory:#fffcf2;--edge:#d8ccaa;--back:#1e8c6f;--v:light-dark(#178a3a,#4fd07a);--r:light-dark(#cf2e2a,#ff6b5e);--a:light-dark(#1f5fbf,#6aa5ff);--acc:#f2b632}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Nunito Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Outfit,system-ui,sans-serif;line-height:1.1;margin:0;text-wrap:balance}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);padding:8px 14px;font-weight:700}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,.t:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.band{padding:clamp(20px,3vw,40px) max(4vw,14px)}.wrap{max-width:1240px;margin:0 auto}
+.mut{color:var(--mut)}.small{font-size:14px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style data-k>
+header{background:var(--felt);color:#eef7f2;padding:14px max(4vw,14px) 0;position:sticky;top:0;z-index:5}
+header .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px}
+header h1{font-size:24px;flex:1 1 auto}header h1 span{color:var(--acc)}
+nav{display:flex;gap:4px}nav a{color:#cfe6dc;text-decoration:none;font-weight:800;padding:10px 14px;border-radius:10px 10px 0 0;min-height:44px;display:flex;align-items:center}
+nav a[aria-current=page]{background:var(--bg);color:var(--ink)}
+</style>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="stk" viewBox="0 0 7 24" preserveAspectRatio="none"><g fill="currentColor"><rect x="1.2" y="0" width="4.6" height="24" rx="2.3"/><rect x="0" y="0" width="7" height="3.2" rx="1.6"/><rect x="0" y="10.4" width="7" height="3.2" rx="1.6"/><rect x="0" y="20.8" width="7" height="3.2" rx="1.6"/></g><g fill="#fffcf2"><rect x="3" y="4" width="1" height="5.5" rx=".5"/><rect x="3" y="14.5" width="1" height="5.5" rx=".5"/><rect x="1" y="11.6" width="5" height=".8"/></g></symbol>
+<symbol id="dt" viewBox="-10 -10 20 20"><circle r="8.6" fill="none" stroke="currentColor" stroke-width="1.6"/><g fill="currentColor"><circle cx="5.00" cy="0.00" r="1.9"/><circle cx="3.54" cy="3.54" r="1.9"/><circle cx="0.00" cy="5.00" r="1.9"/><circle cx="-3.54" cy="3.54" r="1.9"/><circle cx="-5.00" cy="0.00" r="1.9"/><circle cx="-3.54" cy="-3.54" r="1.9"/><circle cx="-0.00" cy="-5.00" r="1.9"/><circle cx="3.54" cy="-3.54" r="1.9"/><circle r="1.5"/></g></symbol>
+</defs></svg>
+<header><div class="wrap"><h1>Mi <span>Mah Jongg</span></h1>
+<nav><a href="#jugar">Jugar</a><a href="#carta">Mi carta</a><a href="#guia">Guía</a></nav></div></header>
+
+<style data-k>
+.felt{background:radial-gradient(120% 140% at 30% 0%,var(--felt),var(--felt2));color:#eef7f2}
+.t{position:relative;display:inline-block;width:52px;height:70px;border-radius:9px;background:var(--ivory);color:#1b2420;box-shadow:0 5px 0 var(--edge),0 7px 0 var(--back),0 9px 10px rgb(0 0 0/.28);border:0;padding:0;user-select:none;vertical-align:top;flex:none}
+.t svg{width:100%;height:100%;display:block}.t .cn{font:700 12px Outfit,sans-serif;fill:#c8203a}.t .ck{font-family:"Noto Serif TC","Songti TC","PMingLiU",serif;font-weight:900;text-anchor:middle}.t .jkt{font:700 10px Outfit,sans-serif;fill:#c8203a;letter-spacing:1px;text-anchor:middle}
+.t.sm{width:40px;height:54px;border-radius:7px;box-shadow:0 3px 0 var(--edge),0 5px 0 var(--back),0 6px 7px rgb(0 0 0/.22)}
+.t.miss{background:transparent;box-shadow:none;outline:2px dashed var(--mut);outline-offset:-2px}.t.miss svg{opacity:.4}
+.t.jk::after{content:"J";position:absolute;top:-6px;right:-6px;background:#6d3fc2;color:#fff;font:800 12px/20px "Nunito Sans";width:20px;border-radius:50%;text-align:center}
+.t.extra{outline:3px dashed var(--acc);outline-offset:3px}
+.t .bd{position:absolute;bottom:-17px;left:0;right:0;display:flex;justify-content:center;gap:2px}
+.t .bd u{text-decoration:none;font:800 11px/15px "Nunito Sans";width:15px;border-radius:4px;color:#fff}
+.t .ct{position:absolute;top:-7px;right:-7px;background:var(--acc);color:#14211d;font:800 12px/20px "Nunito Sans";min-width:20px;border-radius:10px;padding:0 4px}
+.hand{display:flex;flex-wrap:wrap;gap:16px 8px;min-height:96px;padding:6px 0 22px;align-items:flex-start}
+.hand .t{cursor:pointer}
+.handhead{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:12px}
+.handhead h2{font-size:30px}.count{font:700 18px Outfit;color:var(--acc)}
+.felt button{background:rgb(255 255 255/.1);border-color:rgb(255 255 255/.25);color:#eef7f2}
+.felt button.on{background:var(--acc);color:#14211d;border-color:var(--acc)}
+.pal{display:grid;gap:12px;margin-top:8px}.pal .row{display:flex;flex-wrap:wrap;gap:12px 7px;align-items:center}
+.pal .lb{width:128px;font-weight:800;font-size:14px;color:#bfe0d3}.pal .t{cursor:pointer}
+.empty{border:2px dashed rgb(255 255 255/.3);border-radius:12px;padding:20px;color:#cfe6dc;width:100%}
+.note{background:rgb(0 0 0/.22);border-radius:12px;padding:12px 14px;margin-top:14px}
+.note b{color:var(--acc)}
+@media(max-width:600px){.t{width:44px;height:59px}.pal .lb{width:100%}.handhead h2{font-size:24px}}
+</style>
+<main id="v-jugar" class="view">
+<style data-k>
+.boards{display:grid;gap:20px}
+.board{background:rgb(0 0 0/.2);border-radius:16px;padding:16px;border-left:6px solid var(--k)}
+.bhead{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:flex-start;justify-content:space-between}
+.bhead h3{font-size:20px;display:flex;align-items:center}
+.letter{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:8px;background:var(--k);color:#fff;font:800 16px Outfit;margin-right:8px;flex:none}
+.felt .pat{font:700 19px/1.3 Outfit;letter-spacing:.06em;word-spacing:.35em}.felt .pat .v{color:#6fe39a}.felt .pat .r{color:#ff8a7e}.felt .pat .a{color:#8db8ff}
+.felt .desc{color:#bfe0d3;font-size:14px;margin:2px 0 0}
+.left{text-align:right;flex:none}.left b{font:700 36px/1 Outfit;color:var(--acc)}.left span{display:block;font-size:14px;color:#bfe0d3}
+.bar{height:8px;border-radius:4px;background:rgb(255 255 255/.15);margin:12px 0 18px;overflow:hidden}.bar i{display:block;height:100%;background:var(--acc);transition:width .4s}
+.slots{display:flex;flex-wrap:wrap;gap:22px 16px;padding-bottom:6px}.grp{display:flex;gap:5px}
+.slot{cursor:pointer}.felt .t.miss{background:rgb(255 252 242/.5);outline:2px dashed rgb(255 255 255/.55)}.felt .t.miss svg{opacity:.7}.bhead>div:first-child{flex:1 1 300px}
+.t.ph{background:rgb(255 255 255/.06);box-shadow:none;border:2px dashed currentColor;display:inline-flex;flex-direction:column;align-items:center;justify-content:center;color:var(--acc);cursor:pointer}
+.t.ph.v{color:#6fe39a}.t.ph.r{color:#ff8a7e}.t.ph.a{color:#8db8ff}
+.t.ph b{font:700 24px/1 Outfit}.t.ph i{font-style:normal;font-size:11px;font-weight:800;margin-top:4px}
+.okb{position:absolute;top:-7px;right:-7px;background:#1f9d55;color:#fff;font:800 12px/20px "Nunito Sans";width:20px;border-radius:50%;text-align:center}
+.picker{margin-top:16px;background:rgb(0 0 0/.25);border-radius:12px;padding:14px}
+.picker .tiles-inline{display:flex;flex-wrap:wrap;gap:12px 8px;margin:10px 0}
+.felt .chip{background:rgb(255 255 255/.12);border-radius:20px;padding:5px 11px;font-size:14px;font-weight:700;display:inline-block}
+.needs{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.brow{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.legend{font-size:14px;color:#bfe0d3;margin:12px 0 0}
+.empty{border:2px dashed rgb(255 255 255/.3);border-radius:14px;padding:22px;color:#cfe6dc}
+.grid{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:28px;align-items:start}
+@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}}
+.sec-t{font-size:24px;margin:0 0 4px}.box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-top:14px}
+.pickrow{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:10px 0;border-top:1px solid var(--line);flex-wrap:wrap}
+.pickrow:first-of-type{border-top:0}
+.cards-sec{font:700 17px Outfit;margin:18px 0 0}
+.tag{font-size:12px;font-weight:800;border-radius:6px;padding:2px 7px;background:light-dark(#fff4d6,#3a2f10);color:light-dark(#7a5800,#f2cf75)}
+.wl{display:flex;flex-wrap:wrap;gap:20px 8px;margin:10px 0 8px}
+.bd{position:absolute;bottom:-17px;left:0;right:0;display:flex;justify-content:center;gap:2px}.bd u{text-decoration:none;font:800 11px/15px "Nunito Sans";width:15px;border-radius:4px;color:#fff}
+.pal{display:grid;gap:12px;margin-top:10px}.pal .row{display:flex;flex-wrap:wrap;gap:10px 6px;align-items:center}.pal .lb{width:100%;font-weight:800;font-size:14px;color:var(--mut)}.pal .t{cursor:pointer}.pal .t.sm{width:36px;height:49px}
+.cres{margin-top:12px;background:light-dark(#f1f6f3,#16302a);border-radius:12px;padding:12px 14px}
+.primary{background:var(--felt);color:#fff;border-color:var(--felt)}
+details summary{cursor:pointer;font-weight:800;min-height:44px;display:flex;align-items:center}
+@media(max-width:600px){.slots{gap:20px 12px}.grp{gap:3px}.left b{font-size:30px}}
+</style>
+<section class="band felt"><div class="wrap">
+ <h2 style="font-size:30px;margin-bottom:4px">Mis jugadas</h2>
+ <p style="margin:0 0 18px;color:#bfe0d3;max-width:70ch">Elige abajo la jugada que quieres armar. Toca una casilla punteada para decir qué ficha pusiste ahí: la app completa las demás. Toca una ficha para marcar que ya la tienes (✓), o que la cubres con comodín (J).</p>
+ <div class="boards" id="boards"></div>
+</div></section>
+<section class="band"><div class="wrap grid">
+ <div><h2 class="sec-t">Elegir jugada de mi carta</h2><p class="mut small" style="margin:0">Puedes armar hasta 4 a la vez.</p><div class="box"><label for="q" style="margin-top:0">Buscar jugada</label><input id="q" type="search" placeholder="Ej.: 2026, dragón, 6666, flores, Like Numbers…" autocomplete="off"><p class="small mut" id="qc" style="margin:6px 0 0"></p><div id="choose"></div></div></div>
+ <div><h2 class="sec-t">Fichas que busco</h2><p class="mut small" style="margin:0">Lo que te falta de todas tus jugadas. La letra dice para cuál es.</p><div class="box" id="want"></div>
+  <h2 class="sec-t" style="margin-top:26px">¿Me sirve esta ficha?</h2><p class="mut small" style="margin:0">Cuando alguien descarte o robes una ficha, tócala aquí.</p>
+  <div class="box"><div id="cres"></div><div class="pal" id="pal"></div></div></div>
+</div></section>
+</main>
+
+<style data-k>
+.cardtools{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+.hrow{display:flex;gap:12px;justify-content:space-between;align-items:center;padding:12px 0;border-top:1px solid var(--line);flex-wrap:wrap}
+.hrow .meta{font-size:13px;color:var(--mut)}
+.sech{font-size:20px;margin:22px 0 4px}
+label{display:block;font-weight:800;font-size:14px;margin:12px 0 4px}
+input,select,textarea{width:100%;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:9px 12px;font-size:16px}
+textarea{min-height:120px;font-family:ui-monospace,monospace;font-size:14px}
+.f2{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:0 14px}
+.err{color:var(--r);font-weight:700;font-size:14px}.ok{color:var(--v);font-weight:700;font-size:14px}
+#status{font-size:14px;font-weight:700}
+.qex{background:light-dark(#f1f6f3,#16302a);border-radius:10px;padding:10px 12px;font:14px/1.6 ui-monospace,monospace;overflow-x:auto;white-space:pre}
+#qt{min-height:220px;font-size:15px}.ql{display:flex;gap:10px;align-items:baseline;padding:6px 0;border-top:1px solid var(--line);font-size:14px;flex-wrap:wrap}.ql .pat{font-size:16px}
+</style>
+<main id="v-carta" class="view" hidden><section class="band"><div class="wrap">
+ <h2 style="font-size:34px">Mi carta</h2>
+ <p class="mut" style="max-width:70ch">Aquí cargas las jugadas de tu carta de la National Mah Jongg League, una sola vez por año. Escríbelas igual que en la carta, usando <b>v</b>, <b>r</b> y <b>a</b> al final de cada grupo para indicar el color de la tinta (verde, rojo, azul). Mira la pestaña <a href="#guia">Guía</a> para ver cómo se escribe cada cosa.</p>
+ <div class="cardtools"><button class="primary" id="quick">Carga rápida (varias a la vez)</button><button id="new">+ Nueva jugada</button><button id="save">Guardar carta en la app</button><button id="bk">Copia de seguridad</button><button id="rmej">Quitar ejemplos</button></div>
+ <div id="status" class="mut"></div>
+ <div id="qbox"></div><div id="editor"></div><div id="bkbox"></div>
+ <div id="list"></div>
+</div></section></main>
+
+<style data-k>
+.guide{max-width:820px}.guide h3{font-size:22px;margin:28px 0 8px}.guide table{border-collapse:collapse;width:100%;font-size:15px}
+.guide td,.guide th{border-bottom:1px solid var(--line);padding:8px 6px;text-align:left;vertical-align:top}.guide code{background:light-dark(#eef2ee,#1b2d27);padding:2px 6px;border-radius:5px;font-weight:700}
+</style>
+<main id="v-guia" class="view" hidden><section class="band"><div class="wrap guide">
+ <h2 style="font-size:34px">Guía rápida</h2>
+ <h3>Cómo leer la carta</h3>
+ <p>Cada jugada tiene 14 fichas. Los <b>colores de la tinta no son palos fijos</b>: verde, rojo y azul solo dicen "palos distintos". Si una jugada usa dos colores, puedes hacerla con Bambú y Punto, con Carácter y Bambú, etc. La app prueba todas las combinaciones por ti y te muestra la que mejor encaja con tu mano.</p>
+ <p><b>D</b> es un dragón: en el mismo color que un palo, es el dragón de ese palo (Bambú → Verde, Carácter → Rojo, Punto → Blanco). El <b>0</b> es el dragón blanco (el "Soap") usado como cero en los años. <b>X</b> al final de la línea = jugada expuesta (puedes pedir fichas); <b>C</b> = cerrada (solo puedes pedir la última para Mahjong).</p>
+ <h3>Grupos</h3>
+ <table><tr><th>En la app</th><th>En inglés</th><th>Qué es</th></tr>
+ <tr><td>Par</td><td>Pair</td><td>2 iguales. <b>No</b> se puede usar comodín.</td></tr>
+ <tr><td>Trío</td><td>Pung</td><td>3 iguales. Sí admite comodín.</td></tr>
+ <tr><td>Cuarteto</td><td>Kong</td><td>4 iguales. Sí admite comodín.</td></tr>
+ <tr><td>Quinteto</td><td>Quint</td><td>5 iguales (solo posible con comodines).</td></tr>
+ <tr><td>Sueltas</td><td>Singles</td><td>Fichas únicas, como 2-0-2-6. <b>No</b> admiten comodín.</td></tr></table>
+ <h3>Cómo escribir una jugada en "Mi carta"</h3>
+ <table><tr><th>Escribe</th><th>Significa</th></tr>
+ <tr><td><code>FF</code></td><td>Par de flores</td></tr>
+ <tr><td><code>2026v</code></td><td>2, 0, 2, 6 sueltas, en el palo verde</td></tr>
+ <tr><td><code>222r</code></td><td>Trío de 2 en el palo rojo</td></tr>
+ <tr><td><code>DDDDa</code></td><td>Cuarteto del dragón que va con el palo azul</td></tr>
+ <tr><td><code>NNN EEEE WWW SSSS</code></td><td>Vientos (W = West = Oeste). Se escriben en inglés como en la carta.</td></tr>
+ <tr><td><code>R</code> / <code>G</code> / <code>0</code></td><td>Dragón rojo / verde / blanco específico, sin importar el palo</td></tr>
+ <tr><td>Separar con espacios</td><td>Cada espacio es un grupo, como en la carta</td></tr></table>
+ <p>En <b>Números</b> elige "Fijos" si la carta muestra números exactos; "Cualquier serie" si dice <i>any consecutive</i> o <i>any like numbers</i> (escríbela con el ejemplo de la carta, p. ej. 1-2-3, y la app probará 2-3-4, 3-4-5…); "Serie manteniendo pares/impares" si la jugada es de impares o de pares.</p>
+ <h3>Carga rápida</h3>
+ <p>En Mi carta, "Carga rápida" te deja escribir muchas jugadas seguidas, una por línea. Ejemplo:</p>
+ <p><code>2026:</code><br><code>222v 000 2222r 6666r / X 25</code></p>
+ <h3>Comodines</h3>
+ <p>Hay 8. Sirven para tríos, cuartetos y quintetos (también de flores). Nunca en pares ni en sueltas. No se pasan en el Charleston.</p>
+ <h3>Charleston</h3>
+ <p>Antes de jugar se pasan 3 fichas: derecha, al frente, izquierda (primer Charleston obligatorio), y luego opcional: izquierda, al frente, derecha. La app te sugiere qué 3 fichas pasar según las jugadas que estás siguiendo: las que no usa ninguna.</p>
+ <h3>Consultar una ficha</h3>
+ <p>Cuando alguien descarta, activa "Consultar una ficha" y toca esa ficha: la app te dice si te acerca a alguna de tus jugadas y si la puedes pedir.</p>
+</div></section></main>
+
+<script type="application/json" id="carta" data-k>null</script>
+<script data-k>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const TPL=document.documentElement.cloneNode(true);
+TPL.removeAttribute('data-theme');
+TPL.querySelectorAll('script:not([data-k]),style:not([data-k]),link:not([data-k]),meta:not([data-k]),iframe').forEach(e=>e.remove());
+
+const SUITS=['B','C','D'],DRAG={B:'GD',C:'RD',D:'WD'},SN={B:'Bambú',C:'Carácter',D:'Punto'};
+const HON=['N','E','W','S','RD','GD','WD','F','J'];
+const ORDER=[...SUITS.flatMap(s=>[1,2,3,4,5,6,7,8,9].map(n=>s+n)),...HON];
+const HN={N:['N','Norte'],E:['E','Este'],W:['O','Oeste'],S:['S','Sur'],RD:['中','Rojo'],GD:['發','Verde'],WD:['0','Blanco'],F:['✿','Flor'],J:['J','Comodín']};
+const LET=['A','B','C','D'],KC=['#1f7a62','#c0482b','#3b5fc0','#9a5b0f'];
+const maxOf=t=>(t==='F'||t==='J')?8:4;
+const tname=t=>/^[BCD]\d$/.test(t)?`${t[1]} ${SN[t[0]]}`:{N:'Norte',E:'Este',W:'Oeste',S:'Sur',RD:'Dragón rojo',GD:'Dragón verde',WD:'Dragón blanco',F:'Flor',J:'Comodín'}[t];
+const GR='#1f3d2b',RD='#c8203a',BK='#1b1b1b';
+const st=(cx,cy,h=24,c=GR,r=0)=>`<use href="#stk" x="${cx-4.5}" y="${cy-h/2}" width="9" height="${h}" style="color:${c}"${r?` transform="rotate(${r} ${cx} ${cy})"`:''}/>`;
+const dt=(x,y,z,c=GR)=>`<use href="#dt" x="${x-z/2}" y="${y-z/2}" width="${z}" height="${z}" style="color:${c}"/>`;
+const BAM={1:()=>`<g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M17 62 C15 46 22 33 34 28 C42 25 47 29 45 34 C42 40 33 42 28 52 C26 57 22 61 17 62Z" stroke="${GR}" stroke-width="2.4"/><path d="M22 52 C28 44 34 40 41 37 M20 46 C26 39 32 35 38 33" stroke="${GR}" stroke-width="1.6"/><path d="M28 54 C30 63 38 69 47 70 M24 58 C26 66 32 72 40 74 M31 50 C35 58 43 61 50 60" stroke="${RD}" stroke-width="2.2"/><path d="M45 31 l6 -2 l-5 4" stroke="${BK}" stroke-width="1.6"/><path d="M26 30 l-3 -8 m6 6 l-1 -9 m5 8 l2 -8" stroke="${GR}" stroke-width="1.6"/></g><circle cx="41" cy="31" r="1.6" fill="${RD}"/>`,
+ 2:()=>st(30,28)+st(30,58),3:()=>st(30,28)+st(20,58)+st(40,58),4:()=>st(21,28)+st(39,28)+st(21,58)+st(39,58),
+ 5:()=>st(18,28)+st(42,28)+st(30,43,24,RD)+st(18,58)+st(42,58),6:()=>[18,30,42].map(x=>st(x,28)+st(x,58)).join(''),
+ 7:()=>st(30,22,17,RD)+[17,30,43].map(x=>st(x,44,18)+st(x,64,18)).join(''),
+ 8:()=>st(13,30,24)+st(47,30,24)+st(23,30,25,GR,-30)+st(37,30,25,GR,30)+st(13,58,24)+st(47,58,24)+st(23,58,25,GR,30)+st(37,58,25,GR,-30),
+ 9:()=>[17,30,43].map(x=>[25,45,65].map(y=>st(x,y,18,x===30?RD:GR)).join('')).join('')};
+const DOT={1:()=>`<circle cx="30" cy="47" r="20" fill="none" stroke="${GR}" stroke-width="2.4"/><circle cx="30" cy="47" r="16.5" fill="none" stroke="${GR}" stroke-width="3.5" stroke-dasharray="1.2 2.2"/>`+dt(30,47,24,RD),
+ 2:()=>dt(30,31,19)+dt(30,62,19),3:()=>dt(18,27,16)+dt(30,46,16,RD)+dt(42,65,16),4:()=>dt(20,33,17)+dt(40,33,17)+dt(20,61,17)+dt(40,61,17),
+ 5:()=>dt(19,28,16)+dt(41,28,16)+dt(30,46,16,RD)+dt(19,64,16)+dt(41,64,16),6:()=>dt(22,25,15)+dt(38,25,15)+dt(22,49,15,RD)+dt(38,49,15,RD)+dt(22,65,15,RD)+dt(38,65,15,RD),
+ 7:()=>dt(17,21,13)+dt(30,27,13)+dt(43,33,13)+dt(23,52,14,RD)+dt(37,52,14,RD)+dt(23,67,14,RD)+dt(37,67,14,RD),
+ 8:()=>[22,37,52,67].map(y=>dt(23,y,13.5)+dt(37,y,13.5)).join(''),9:()=>[26,46,66].map(y=>[17,30,43].map(x=>dt(x,y,13,y===46?RD:GR)).join('')).join('')};
+const CKN='一二三四伍六七八九';
+const DRP='M33 19 C25 19 23 25 30 28 C38 32 38 39 30 42 C22 45 22 52 30 55 C38 58 38 65 30 70';
+const drag=c=>`<g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="${DRP}" stroke="${c}" stroke-width="7"/><path d="${DRP}" stroke="#fffcf2" stroke-width="2" stroke-dasharray="0.1 4"/><path d="M36 16 l6 -4 m-4 6 l7 0 M25 34 l-7 -3 M36 48 l7 -2 M24 62 l-7 2 M36 68 l6 3" stroke="${c}" stroke-width="2"/></g><circle cx="34" cy="18" r="5" fill="${c}"/><circle cx="35.5" cy="17" r="1.2" fill="#fffcf2"/>`;
+const WIND={N:'北',E:'東',W:'西',S:'南'};
+function face(t){const n=t[1];
+ if(/^B\d$/.test(t))return`<text x="5" y="14" class="cn">${n}</text>`+BAM[n]();
+ if(/^D\d$/.test(t))return`<text x="5" y="14" class="cn">${n}</text>`+DOT[n]();
+ if(/^C\d$/.test(t))return`<text x="5" y="14" class="cn">${n}</text><text x="31" y="40" class="ck" font-size="20" fill="${BK}">${CKN[n-1]}</text><text x="31" y="71" class="ck" font-size="26" fill="${RD}">萬</text>`;
+ if(WIND[t])return`<text x="5" y="14" class="cn">${t}</text><text x="31" y="62" class="ck" font-size="34" fill="${BK}">${WIND[t]}</text>`;
+ if(t==='RD')return drag(RD);if(t==='GD')return drag(GR);
+ if(t==='WD')return`<rect x="15" y="13" width="30" height="58" rx="1" fill="none" stroke="${BK}" stroke-width="2.6"/><rect x="19.5" y="17.5" width="21" height="49" fill="none" stroke="${BK}" stroke-width="2" stroke-dasharray="3 2"/>`;
+ if(t==='F')return`<text x="5" y="14" class="cn">F</text><g fill="none" stroke="${GR}" stroke-linecap="round"><path d="M24 74 C27 60 31 46 40 24" stroke-width="2"/><path d="M29 56 C22 52 17 46 16 38 M34 42 C40 40 45 34 46 28 M27 64 C33 62 38 60 42 54" stroke-width="1.6"/></g><g fill="${GR}"><ellipse cx="18" cy="42" rx="2.5" ry="5" transform="rotate(-30 18 42)"/><ellipse cx="44" cy="31" rx="2.5" ry="5" transform="rotate(35 44 31)"/><ellipse cx="41" cy="21" rx="2.3" ry="4.5" transform="rotate(20 41 21)"/><ellipse cx="22" cy="54" rx="2.3" ry="4.5" transform="rotate(-50 22 54)"/></g><g fill="${RD}"><circle cx="37" cy="58" r="5.5"/><circle cx="25" cy="44" r="4.5"/><circle cx="35" cy="66" r="3.5"/></g><g fill="#fffcf2"><circle cx="36" cy="56.5" r=".8"/><circle cx="38.5" cy="59" r=".8"/><circle cx="24.5" cy="43" r=".7"/></g>`;
+ if(t==='J')return`<text x="30" y="17" class="jkt">JOKER</text><circle cx="30" cy="50" r="17" fill="none" stroke="${BK}" stroke-width="2.4"/><path d="M30 50 m-2 0 a2 2 0 1 1 4 0 a5 5 0 1 1 -9 0 a8 8 0 1 1 15 0 a11 11 0 1 1 -21 0" fill="none" stroke="${BK}" stroke-width="1.8"/><path d="M40 33 l4 -8 m-1 9 l6 -6 m-4 9 l7 -3" stroke="${BK}" stroke-width="1.6" stroke-linecap="round"/>`;
+ return''}
+function tile(t,cls='',extra='',at=''){return `<span class="t ${cls}" data-t="${t}" ${at} title="${tname(t)}" aria-label="${tname(t)}" tabindex="0" role="button"><svg viewBox="0 0 60 80" aria-hidden="true">${face(t)}</svg>${extra}</span>`}
+
+const SAMPLES=[
+ {sec:'Práctica',pat:'FFF 2026v 222r 2222a',num:'fijo',tipo:'X',pts:25},
+ {sec:'Práctica',pat:'NNNN EEE WWW SSSS',num:'fijo',tipo:'X',pts:25},
+ {sec:'Práctica',pat:'11v 222v 3333v 444r 55r',num:'serie',tipo:'X',pts:25},
+ {sec:'Práctica',pat:'FF 5555v 5555r 5555a',num:'serie',tipo:'X',pts:30},
+ {sec:'Práctica',pat:'FF 777v DDDv 777r DDDr',num:'serie',tipo:'X',pts:25},
+ {sec:'Práctica',pat:'11v 33v 55v 77v 99v 11r 33r',num:'par',tipo:'C',pts:50}
+].map((h,i)=>({...h,id:'ej'+i,ej:true,nota:''}));
+
+const LS={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+let card=null;try{card=JSON.parse($('#carta').textContent)}catch(e){}
+const lc=LS.get('mjCarta');if(lc&&(!card||(lc.ts||0)>(card.ts||0)))card=lc;
+if(!card||!Array.isArray(card.hands))card={hands:SAMPLES,ts:0};
+let boards=(LS.get('mjTab')||[]).filter(b=>b&&card.hands.some(h=>h.id===b.hid)),picking=null,dirty=!!(lc&&lc.dirty),editing=null,cres='';
+const persist=()=>LS.set('mjTab',boards);
+const saveCard=()=>{card.ts=Date.now();card.dirty=true;dirty=true;LS.set('mjCarta',card)};
+
+function parse(p){const toks=String(p).trim().split(/\s+/).filter(Boolean),groups=[],errs=[];
+ toks.forEach((tk,ti)=>{const m=tk.match(/^([0-9FNEWSRGD]+)([vra]?)$/);if(!m){errs.push(`"${tk}" no se entiende`);return}
+  const b=m[1];let i=0;while(i<b.length){let j=i;while(j<b.length&&b[j]===b[i])j++;const ch=b[i];groups.push({ch,n:j-i,col:/[1-9D]/.test(ch)?(m[2]||'v'):'',tok:ti,jok:j-i>=3});i=j}});
+ return{groups,errs,total:groups.reduce((a,g)=>a+g.n,0)}}
+const P=h=>h._p&&h._k===h.pat?h._p:(h._k=h.pat,h._p=parse(h.pat));
+function perms(a,k){if(!k)return[[]];const r=[];a.forEach((x,i)=>perms(a.filter((_,j)=>j!==i),k-1).forEach(p=>r.push([x,...p])));return r}
+function tid(g,S,k){const c=g.ch;if(/[1-9]/.test(c))return S[g.col]+(+c+k);if(c==='0')return'WD';if(c==='D')return DRAG[S[g.col]];if(c==='R')return'RD';if(c==='G')return'GD';return c}
+function insts(h){const p=P(h),cols=[...new Set(p.groups.map(g=>g.col).filter(Boolean))],digs=p.groups.filter(g=>/[1-9]/.test(g.ch)).map(g=>+g.ch);
+ let ks=[0];if(h.num!=='fijo'&&digs.length){const mn=Math.min(...digs),mx=Math.max(...digs);ks=[];for(let k=1-mn;k<=9-mx;k++)if(h.num!=='par'||k%2===0)ks.push(k)}
+ const out=[],seen=new Set();
+ for(const pm of perms(SUITS,cols.length))for(const k of ks){const S={};cols.forEach((c,i)=>S[c]=pm[i]);
+  const req=p.groups.map(g=>({t:tid(g,S,k),n:g.n,jok:g.jok,tok:g.tok}));const key=req.map(r=>r.t+':'+r.n).join();if(seen.has(key))continue;seen.add(key);out.push({req,S})}
+ return out}
+function evalI(c,I){const dem={};I.req.forEach(r=>{const d=dem[r.t]||(dem[r.t]={non:0,jk:0});r.jok?d.jk+=r.n:d.non+=r.n});
+ let dN=0,dJ=0,nat=0;const used={},needN={},needJ={};
+ for(const t in dem){const d=dem[t],h=c[t]||0,a=Math.min(h,d.non),b=Math.min(h-a,d.jk);used[t]=a+b;nat+=a+b;if(d.non>a){dN+=d.non-a;needN[t]=d.non-a}if(d.jk>b){dJ+=d.jk-b;needJ[t]=d.jk-b}}
+ const J=Math.min(c.J||0,dJ);if(J)used.J=J;return{miss:dN+dJ-J,nat,used,needN,needJ,jUse:J,I}}
+function best(h,c){let b=null;if(P(h).errs.length||P(h).total!==14)return null;for(const I of insts(h)){const e=evalI(c,I);if(!b||e.miss<b.miss||(e.miss===b.miss&&e.nat>b.nat))b=e}return b}
+
+const CN={v:'verde',r:'rojo',a:'azul'};
+const nm=n=>n===2?'Par':n===3?'Trío':n===4?'Cuarteto':n===5?'Quinteto':n+' iguales';
+const what=c=>/[1-9]/.test(c)?c:{F:'flores',N:'Norte',E:'Este',W:'Oeste',S:'Sur',R:'dragón rojo',G:'dragón verde','0':'0 (dragón blanco)',D:'dragón'}[c];
+function desc(p){const by=[];p.groups.forEach(g=>(by[g.tok]=by[g.tok]||[]).push(g));
+ return by.filter(Boolean).map(gs=>{const col=gs.find(g=>g.col)?.col,suf=col?` (palo ${CN[col]})`:'';
+  if(gs.length===1){const g=gs[0];return(g.n===1?`${what(g.ch)} suelta`:`${nm(g.n)} de ${what(g.ch)}`)+suf}
+  if(gs.every(g=>g.n===1))return gs.map(g=>g.ch==='0'?'0':what(g.ch)).join('-')+' sueltas'+suf;
+  return gs.map(g=>g.n===1?what(g.ch):`${nm(g.n)} de ${what(g.ch)}`).join(' + ')+suf}).join(' · ')}
+function patHTML(h){const by=[];P(h).groups.forEach(g=>(by[g.tok]=by[g.tok]||[]).push(g));
+ return by.filter(Boolean).map(gs=>gs.map(g=>`<span class="${g.col||({R:'r',G:'v'})[g.ch]||''}">${esc((g.ch==='R'||g.ch==='G'?'D':g.ch).repeat(g.n))}</span>`).join('')).join(' ')}
+const numTxt={fijo:'Números fijos',serie:'Cualquier serie de números',par:'Serie manteniendo pares/impares'};
+const metaTxt=h=>`${h.tipo==='C'?'C · cerrada':'X · expuesta'}${h.pts?` · ${esc(h.pts)} puntos`:''} · ${numTxt[h.num]||''}`;
+const total=()=>Object.values(cnt).reduce((a,b)=>a+b,0);
+
+function slotsOf(h){return P(h).groups.flatMap((g,gi)=>Array.from({length:g.n},()=>({gi,g})))}
+function bstate(b){const h=card.hands.find(x=>x.id===b.hid),sl=slotsOf(h);
+ const C=insts(h).filter(I=>Object.entries(b.picks).every(([si,t])=>sl[si]&&I.req[sl[si].gi].t===t));
+ if(!C.length&&Object.keys(b.picks).length){b.picks={};b.marks={};return bstate(b)}
+ const slots=sl.map((s,si)=>{const ts=[...new Set(C.map(I=>I.req[s.gi].t))];return{...s,si,det:ts.length===1?ts[0]:null,cands:ts,mark:b.marks[si]||'f'}});
+ return{h,C,slots,left:slots.filter(s=>s.mark==='f').length}}
+const gdesc=g=>(g.n===1?`${what(g.ch)} suelta`:`${nm(g.n)} de ${what(g.ch)}`)+(g.col?` (palo ${CN[g.col]})`:'');
+function slotHTML(bi,s){const at=`data-b="${bi}" data-s="${s.si}"`;
+ if(s.det){const c=s.mark==='t'?'slot':s.mark==='j'?'slot jk':'slot miss';return tile(s.det,c,s.mark==='t'?'<span class="okb">✓</span>':'',at)}
+ const nums=[...new Set(s.cands.map(t=>/^[BCD]\d$/.test(t)?t[1]:''))],dig=/[1-9]/.test(s.g.ch);
+ const lab=s.g.ch==='D'?'D':dig?(nums.length===1?nums[0]:'?'):'?',sub=dig&&nums.length>1?'elige':'¿palo?';
+ return`<span class="t ph ${s.g.col}" ${at} role="button" tabindex="0" title="Toca para elegir la ficha"><b>${lab}</b><i>${sub}</i></span>`}
+function renderBoards(){const el=$('#boards');
+ if(!boards.length){el.innerHTML='<div class="empty">Todavía no estás armando ninguna jugada. Elígela abajo en <b>Elegir jugada de mi carta</b>.</div>';return}
+ el.innerHTML=boards.map((b,bi)=>{const S=bstate(b),h=S.h;let gi=-1,tk=-1,html='';
+  S.slots.forEach(s=>{if(s.g.tok!==tk){if(tk>=0)html+='</span>';html+='<span class="grp">';tk=s.g.tok}html+=slotHTML(bi,s)});html+='</span>';
+  const cols=[...new Set(P(h).groups.map(g=>g.col).filter(Boolean))];
+  const leg=cols.map(c=>{const su=[...new Set(S.C.map(I=>I.S[c]))];return`${CN[c]} = ${su.length===1?SN[su[0]]:'sin elegir'}`}).join(' · ');
+  const need={},und={};S.slots.filter(s=>s.mark==='f').forEach(s=>{if(s.det){const k=s.det+(s.g.jok?'*':'');need[k]=(need[k]||0)+1}else{const nums=[...new Set(s.cands.map(t=>/^[BCD]\d$/.test(t)?t[1]:''))];const k=(s.g.ch==='D'?'dragón':nums.length===1&&nums[0]?nums[0]:'número')+'|'+(s.g.col||'');und[k]=(und[k]||0)+1}});
+  const chips=Object.entries(need).map(([k,n])=>`<span class="chip">${n}× ${tname(k.replace('*',''))}${k.endsWith('*')?' o comodín':''}</span>`).concat(Object.entries(und).map(([k,n])=>{const[w,c]=k.split('|');return`<span class="chip">${n}× ${w==='dragón'?'dragón':w==='número'?'ficha':w} del palo ${CN[c]||''} (palo${w==='número'?' y número':''} sin elegir)</span>`})).join('');
+  let pk='';if(picking&&picking.b===bi){const s=S.slots[picking.s];pk=`<div class="picker"><b>¿Qué ficha va en esta casilla?</b> <span style="color:#bfe0d3">${esc(gdesc(s.g))}</span><div class="tiles-inline">${s.cands.map(t=>tile(t,'',``,`data-pick="${t}"`)).join('')}</div><button data-cancel="1">Cancelar</button></div>`}
+  return`<article class="board" style="--k:${KC[bi]}"><div class="bhead"><div><h3><span class="letter">${LET[bi]}</span>${esc(h.sec)}</h3><div class="pat" style="margin-top:6px">${patHTML(h)}</div><div class="desc">${esc(desc(P(h)))} · ${metaTxt(h)}</div></div>
+   <div class="left">${S.left?`<b>${S.left}</b><span>${S.left===1?'ficha te falta':'fichas te faltan'}</span>`:'<b>¡Mahjong!</b><span>jugada completa</span>'}</div></div>
+   <div class="bar"><i style="width:${(14-S.left)/14*100}%"></i></div><div class="slots">${html}</div>${pk}
+   ${leg?`<p class="legend">Palos: ${leg}</p>`:''}<div class="needs">${chips}</div>
+   <div class="brow"><button data-reset="${bi}">Volver a elegir palos y números</button><button data-quit="${bi}">Quitar jugada</button></div></article>`}).join('')}
+const norm=x=>String(x||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+function hit(h,q){if(!q)return true;const hay=norm([h.sec,h.pat,h.pat.replace(/[vra]\b/g,''),desc(P(h)),h.nota,h.tipo==='C'?'cerrada':'expuesta',h.pts].join(' '));return norm(q).split(/\s+/).filter(Boolean).every(w=>hay.includes(w))}
+function renderChoose(){const qv=($('#q')||{}).value||'',list=card.hands.filter(h=>hit(h,qv));if($('#qc'))$('#qc').textContent=qv?`${list.length} de ${card.hands.length} jugadas`:`${card.hands.length} jugadas en tu carta`;
+ if(qv&&!list.length){$('#choose').innerHTML='<p class="mut" style="margin:12px 0 0">Ninguna jugada coincide con esa búsqueda.</p>';return}
+ const secs=[...new Set(list.map(h=>h.sec||'Sin sección'))];
+ $('#choose').innerHTML=card.hands.length?secs.map(s=>`<div class="cards-sec">${esc(s)}</div>`+list.filter(h=>(h.sec||'Sin sección')===s).map(h=>{const p=P(h),bad=p.errs.length||p.total!==14,on=boards.some(b=>b.hid===h.id);
+  return`<div class="pickrow"><div style="flex:1 1 220px"><div class="pat">${patHTML(h)}</div><div class="desc" style="margin:0">${esc(desc(p))} · ${metaTxt(h)}${h.ej?' · <span class="tag">ejemplo</span>':''}</div></div><button class="${on?'':'primary'}" data-arm="${h.id}" ${on||boards.length>=4||bad?'disabled':''}>${on?'Armando':'Armar'}</button></div>`}).join('')).join('')
+  :'<p class="mut" style="margin:0">Tu carta está vacía. Carga tus jugadas en <a href="#carta">Mi carta</a>.</p>'}
+function renderWant(){const w={};boards.forEach((b,bi)=>bstate(b).slots.forEach(s=>{if(s.mark==='f'&&s.det){(w[s.det]=w[s.det]||new Set()).add(bi)}}));
+ const ts=ORDER.filter(t=>w[t]);
+ $('#want').innerHTML=boards.length?(ts.length?`<div class="wl">${ts.map(t=>tile(t,'sm',`<span class="bd">${[...w[t]].map(i=>`<u style="background:${KC[i]}">${LET[i]}</u>`).join('')}</span>`)).join('')}</div>`:'<p class="mut" style="margin:0">Nada definido todavía. Elige las fichas de las casillas punteadas para que la app sepa qué buscar.</p>'):'<p class="mut" style="margin:0">Elige una jugada para empezar.</p>'}
+function renderPal(){const row=(lbl,ts)=>`<div class="row"><span class="lb">${lbl}</span>${ts.map(t=>tile(t,'sm','',`data-q="${t}"`)).join('')}</div>`;
+ $('#pal').innerHTML=row('Bambú (Bam)',ORDER.slice(0,9))+row('Carácter (Crak)',ORDER.slice(9,18))+row('Punto (Dot)',ORDER.slice(18,27))+row('Vientos, dragones, flor y comodín',['N','E','W','S','RD','GD','WD','F','J'])}
+function doConsult(t){if(!boards.length){cres=`<div class="cres">Primero elige una jugada para saber si <b>${tname(t)}</b> te sirve.</div>`;return}
+ if(t==='J'){cres='<div class="cres">Un <b>comodín</b> sirve en cualquier trío, cuarteto o quinteto (no en pares ni sueltas). Tócalo en la casilla donde lo vas a usar hasta que salga la J.</div>';return}
+ const lines=boards.map((b,bi)=>{const S=bstate(b),m=S.slots.filter(s=>s.mark!=='t'&&(s.det===t||(!s.det&&s.cands.includes(t))));const L=`<b style="color:${KC[bi]}">${LET[bi]}</b>`;
+  if(!m.length)return`<li>${L}: no la necesitas.</li>`;const s=m.find(x=>x.mark==='f')||m[0],g=s.g;const nu=[...new Set(s.cands.map(x=>/^[BCD]\d$/.test(x)?x[1]:''))];const gd=s.det?gdesc(g):`${g.n===1?'suelta':nm(g.n)}${g.ch==='D'?' de dragón':nu.length===1&&nu[0]?' de '+nu[0]:''} (palo ${CN[g.col]||''})`;
+  const last=S.left===1&&s.mark==='f';
+  const call=last?'<b>¡Es tu Mahjong! Pídela.</b>':S.h.tipo==='C'?'Es jugada cerrada: no la puedes pedir, solo robarla (salvo que sea tu última ficha).':g.jok?'La puedes pedir para exponer ese grupo.':'Va en un par o suelta: no se puede pedir, solo robarla (salvo que sea tu última ficha).';
+  return`<li>${L}: sí, va en <b>${esc(gd)}</b>${s.mark==='j'?' (ahora lo tienes con comodín)':''}. ${call} <button data-take="${bi}:${s.si}:${t}" style="min-height:36px;padding:4px 10px;margin-left:4px">Ya la tengo</button></li>`}).join('');
+ cres=`<div class="cres">${tile(t,'sm')} <b style="vertical-align:top;margin-left:6px">${tname(t)}</b><ul style="margin:8px 0 0;padding-left:20px">${lines}</ul></div>`}
+function renderPlay(){renderBoards();renderChoose();renderWant();renderPal();$('#cres').innerHTML=cres}
+
+function renderCard(){$('#status').textContent=dirty?(ART?'Tienes cambios guardados solo en este navegador. Toca "Guardar carta en la app" para que queden en tu app en cualquier dispositivo.':'Tus cambios están guardados en este dispositivo. Haz una copia de seguridad para no perderlos.'):'';
+ $('#rmej').hidden=!card.hands.some(h=>h.ej);
+ const secs=[...new Set(card.hands.map(h=>h.sec||'Sin sección'))];
+ $('#list').innerHTML=card.hands.length?secs.map(s=>`<h3 class="sech">${esc(s)}</h3>`+card.hands.filter(h=>(h.sec||'Sin sección')===s).map(h=>{const p=P(h),bad=p.errs.length||p.total!==14;
+  return`<div class="hrow"><div style="flex:1 1 260px"><div class="pat">${patHTML(h)}</div><div class="desc" style="margin:2px 0">${esc(desc(p))}</div><div class="meta">${metaTxt(h)}${h.nota?' · '+esc(h.nota):''}${h.ej?' · <span class="tag">Ejemplo de práctica inventado, no es de la carta NMJL</span>':''}${bad?' · <span class="err">revisar</span>':''}</div></div>
+  <div style="display:flex;gap:8px"><button data-arm="${h.id}" ${boards.some(b=>b.hid===h.id)||boards.length>=4||bad?'disabled':''}>${boards.some(b=>b.hid===h.id)?'Armando':'Armar'}</button><button data-edit="${h.id}">Editar</button></div></div>`}).join('')).join('')
+  :'<p class="mut">Tu carta está vacía. Toca "+ Nueva jugada".</p>';renderEditor()}
+
+
+function qparse(txt){let sec='';const out=[];txt.split(/\r?\n/).forEach((raw,i)=>{const l=raw.trim();if(!l)return;
+ if(/:$/.test(l)){sec=l.slice(0,-1).trim();return}
+ let body=l,meta='';const k=l.indexOf('/');if(k>=0){body=l.slice(0,k);meta=l.slice(k+1)}
+ let sc=sec;const m=body.match(/^([^:]+):(.*)$/);if(m){sc=m[1].trim();body=m[2];sec=sc}
+ const h={sec:sc,pat:body.trim().replace(/\s+/g,' '),num:'fijo',tipo:'X',pts:'',nota:''},nt=[];
+ meta.trim().split(/\s+/).filter(Boolean).forEach(w=>{const u=w.toLowerCase();if(u==='x')h.tipo='X';else if(u==='c')h.tipo='C';else if(/^\d+$/.test(w))h.pts=w;else if(u==='serie')h.num='serie';else if(u==='par'||u==='pares'||u==='impares')h.num='par';else if(u==='fijo')h.num='fijo';else nt.push(w)});
+ h.nota=nt.join(' ');const p=parse(h.pat);out.push({h,line:i+1,ok:!p.errs.length&&p.total===14,why:p.errs.length?p.errs.join('. '):p.total!==14?`tiene ${p.total} fichas, deben ser 14`:''})});return out}
+function qprev(){const r=qparse($('#qt').value);const ok=r.filter(x=>x.ok).length;
+ $('#qp').innerHTML=r.length?`<p class="${ok===r.length?'ok':'err'}">${ok} de ${r.length} jugadas listas${ok<r.length?' · corrige las marcadas en rojo':''}</p>`+r.map(x=>`<div class="ql"><span class="${x.ok?'ok':'err'}">${x.ok?'✓':'✗'} línea ${x.line}</span><span class="mut">${esc(x.h.sec||'Sin sección')}</span><span class="pat">${patHTML(x.h)}</span><span class="mut">${x.h.tipo}${x.h.pts?' · '+esc(x.h.pts):''} · ${numTxt[x.h.num]}</span>${x.why?`<span class="err">${esc(x.why)}</span>`:''}</div>`).join(''):'';
+ $('#qadd').disabled=!ok;$('#qadd').textContent=ok?`Agregar ${ok} jugada${ok>1?'s':''} a mi carta`:'Agregar a mi carta';try{localStorage.setItem('mjQuick',$('#qt').value)}catch(e){}}
+function renderQuick(){let saved='';try{saved=localStorage.getItem('mjQuick')||''}catch(e){}
+ $('#qbox').innerHTML=`<div class="box" style="border-color:var(--felt)"><h3 style="font-size:20px">Carga rápida</h3>
+ <p class="small" style="margin:6px 0">Escribe una jugada por línea, igual que en la carta. Para empezar una sección, escribe su nombre terminado en dos puntos. Después de una <b>/</b> pones X o C, los puntos y, si hace falta, <b>serie</b> (any consecutive / like numbers) o <b>impares</b>/<b>pares</b>. Si no escribes nada, se toman como números fijos.</p>
+ <div class="qex">2026:\n222v 000 2222r 6666r / X 25\nFF 2026v 2026r 2026a / C 30\nConsecutive Run:\n11v 222v 3333v 444r 55r / X 25 serie</div>
+ <label for="qt">Tus jugadas</label><textarea id="qt" spellcheck="false" autocapitalize="off" placeholder="2026:&#10;222v 000 2222r 6666r / X 25">${esc(saved)}</textarea>
+ <div id="qp"></div><div class="row2"><button class="primary" id="qadd" disabled>Agregar a mi carta</button><button id="qno">Cerrar</button></div>
+ <p class="small mut" style="margin:8px 0 0">Lo que escribas se guarda solo mientras tanto, así que puedes cargar un poco hoy y seguir otro día.</p></div>`;qprev()}
+function renderEditor(){if(!editing){$('#editor').innerHTML='';return}const h=editing;
+ $('#editor').innerHTML=`<div class="box" style="border-color:var(--felt)"><h3 style="font-size:20px">${h.id?'Editar jugada':'Nueva jugada'}</h3>
+ <div class="f2"><div><label for="e-sec">Sección de la carta</label><input id="e-sec" value="${esc(h.sec)}" placeholder="2026, 2468, Like Numbers…"></div>
+ <div><label for="e-num">Números</label><select id="e-num">${Object.entries(numTxt).map(([k,v])=>`<option value="${k}" ${h.num===k?'selected':''}>${v}</option>`).join('')}</select></div>
+ <div><label for="e-tipo">Tipo</label><select id="e-tipo"><option value="X" ${h.tipo!=='C'?'selected':''}>X · expuesta</option><option value="C" ${h.tipo==='C'?'selected':''}>C · cerrada</option></select></div>
+ <div><label for="e-pts">Puntos</label><input id="e-pts" inputmode="numeric" value="${esc(h.pts)}"></div></div>
+ <label for="e-pat">Jugada (como en la carta)</label><input id="e-pat" value="${esc(h.pat)}" placeholder="FFFF 2026v 222r 222a" autocapitalize="off" spellcheck="false">
+ <label for="e-nota">Nota (opcional)</label><input id="e-nota" value="${esc(h.nota)}" placeholder="p. ej. any 3 suits, kong 8 only">
+ <div id="prev" style="margin-top:14px"></div>
+ <div class="row2"><button class="primary" id="e-ok">Guardar jugada</button><button id="e-no">Cancelar</button>${h.id?'<button id="e-del">Eliminar</button>':''}</div></div>`;prev()}
+function prev(){const v=$('#e-pat').value,h={pat:v,num:$('#e-num').value};const p=parse(v);let o='';
+ if(!v.trim())o='<p class="mut small">Escribe la jugada para ver cómo queda.</p>';
+ else{o=`<div class="pat">${patHTML(h)}</div><div class="desc">${esc(desc(p))}</div>`;
+  if(p.errs.length)o+=`<p class="err">${esc(p.errs.join('. '))}. Usa solo números, F, N, E, W, S, D, R, G y v/r/a al final.</p>`;
+  else if(p.total!==14)o+=`<p class="err">Tiene ${p.total} fichas; una jugada debe tener 14.</p>`;
+  else{const I=insts(h);o+=`<p class="ok">14 fichas ✓ · ${I.length} variante${I.length>1?'s':''} posible${I.length>1?'s':''}. Ejemplo:</p><div class="tiles-inline">${targetHTML({I:I[0],used:{},jUse:0}).replace(/ miss/g,'')}</div>`}}
+ $('#prev').innerHTML=o}
+
+let ART=null;
+if(window.claude&&claude.use)claude.use('artifact').then(a=>{ART=a;renderCard()}).catch(()=>{});
+async function publish(){if(!ART){card.dirty=false;dirty=false;LS.set('mjCarta',card);$('#status').textContent='Tu carta quedó guardada en este dispositivo. Haz una copia de seguridad de vez en cuando.';return}
+ card.dirty=false;LS.set('mjCarta',card);const n=TPL.cloneNode(true);const c={hands:card.hands.map(({_p,_k,...h})=>h),ts:card.ts};
+ n.querySelector('#carta').textContent=JSON.stringify(c).replace(/</g,'\\u003c');$('#status').textContent='Guardando…';
+ try{await ART.publish('<!DOCTYPE html>\n'+n.outerHTML)}catch(e){card.dirty=true;LS.set('mjCarta',card);$('#status').textContent='No se pudo guardar ('+esc(e&&e.message||e)+'). Tus cambios siguen en este navegador.'}}
+
+function route(){const v=(location.hash||'#jugar').slice(1);const ok=['jugar','carta','guia'].includes(v)?v:'jugar';
+ document.querySelectorAll('.view').forEach(m=>m.hidden=m.id!=='v-'+ok);document.querySelectorAll('nav a').forEach(a=>a.toggleAttribute('aria-current',a.hash==='#'+ok)||a.setAttribute('aria-current',a.hash==='#'+ok?'page':''));
+ document.querySelectorAll('nav a').forEach(a=>{if(a.hash==='#'+ok)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+ ok==='carta'?renderCard():renderPlay()}
+addEventListener('hashchange',route);
+
+function act(el){
+ const q=el.closest('[data-q]');if(q){doConsult(q.dataset.q);renderPlay();return true}
+ const pk=el.closest('[data-pick]');if(pk&&picking){const b=boards[picking.b];b.picks[picking.s]=pk.dataset.pick;b.marks[picking.s]='t';picking=null;persist();renderPlay();return true}
+ const sl=el.closest('[data-s]');if(sl){const bi=+sl.dataset.b,si=+sl.dataset.s,b=boards[bi],S=bstate(b),s=S.slots[si];
+  if(!s.det){picking=picking&&picking.b===bi&&picking.s===si?null:{b:bi,s:si};renderPlay();return true}
+  const m=b.marks[si]||'f';b.marks[si]=m==='f'?'t':m==='t'?(s.g.jok?'j':'f'):'f';if(b.marks[si]==='f')delete b.marks[si];persist();renderPlay();return true}
+ return false}
+document.addEventListener('click',ev=>{const el=ev.target;if(act(el))return;const b=el.closest('button');if(!b)return;
+ if(b.dataset.arm){if(boards.length<4&&!boards.some(x=>x.hid===b.dataset.arm))boards.push({hid:b.dataset.arm,picks:{},marks:{}});persist();if(location.hash!=='#jugar'&&location.hash!==''){location.hash='jugar'}else{renderPlay();scrollTo({top:0,behavior:'smooth'})}}
+ else if(b.dataset.cancel){picking=null;renderPlay()}
+ else if(b.dataset.reset){const x=boards[+b.dataset.reset];x.picks={};const S=bstate(x);S.slots.forEach(s=>{if(!s.det)delete x.marks[s.si]});picking=null;persist();renderPlay()}
+ else if(b.dataset.quit){boards.splice(+b.dataset.quit,1);picking=null;cres='';persist();renderPlay()}
+ else if(b.dataset.take){const[bi,si,t]=b.dataset.take.split(':'),x=boards[+bi],S=bstate(x);if(!S.slots[+si].det)x.picks[si]=t;x.marks[si]='t';cres='';persist();renderPlay()}
+ else if(b.id==='quick'){if($('#qbox').innerHTML){$('#qbox').innerHTML=''}else{editing=null;renderEditor();renderQuick();$('#qt').focus()}}
+ else if(b.id==='qno'){$('#qbox').innerHTML=''}
+ else if(b.id==='qadd'){const r=qparse($('#qt').value),good=r.filter(x=>x.ok),bad=r.filter(x=>!x.ok);good.forEach((x,i)=>card.hands.push({...x.h,id:'h'+Date.now().toString(36)+i+Math.random().toString(36).slice(2,5)}));saveCard();
+  const keep=[];let last='';bad.forEach(x=>{if(x.h.sec!==last){keep.push(x.h.sec+':');last=x.h.sec}keep.push(x.h.pat+' / '+[x.h.tipo,x.h.pts,x.h.num==='fijo'?'':x.h.num==='par'?'impares':'serie',x.h.nota].filter(Boolean).join(' '))});
+  try{localStorage.setItem('mjQuick',bad.length?keep.join('\n'):'')}catch(e){}renderCard();renderQuick();$('#status').textContent=`Agregué ${good.length} jugada${good.length===1?'':'s'}.${bad.length?' Quedaron en el cuadro las que tienen errores.':''} `+$('#status').textContent}
+ else if(b.id==='new'){$('#qbox').innerHTML='';editing={id:'',sec:editing?.sec||'',pat:'',num:'fijo',tipo:'X',pts:'',nota:''};renderEditor();$('#e-sec').focus()}
+ else if(b.dataset.edit){editing={...card.hands.find(h=>h.id===b.dataset.edit)};renderEditor();$('#editor').scrollIntoView({block:'start'})}
+ else if(b.id==='e-no'){editing=null;renderEditor()}
+ else if(b.id==='e-ok'){const h={id:editing.id||'h'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),sec:$('#e-sec').value.trim(),pat:$('#e-pat').value.trim().replace(/\s+/g,' '),num:$('#e-num').value,tipo:$('#e-tipo').value,pts:$('#e-pts').value.trim(),nota:$('#e-nota').value.trim()};
+  const p=parse(h.pat);if(p.errs.length||p.total!==14){prev();$('#e-pat').focus();return}
+  boards.forEach(x=>{if(x.hid===h.id){x.picks={};x.marks={}}});persist();const i=card.hands.findIndex(x=>x.id===h.id);if(i>=0)card.hands[i]=h;else card.hands.push(h);const keep=h.sec;saveCard();editing=null;renderCard();
+  $('#status').textContent='Jugada guardada. '+$('#status').textContent;editing=null;void keep}
+ else if(b.id==='e-del'){if(b.dataset.sure){card.hands=card.hands.filter(x=>x.id!==editing.id);boards=boards.filter(x=>x.hid!==editing.id);persist();saveCard();editing=null;renderCard()}else{b.dataset.sure=1;b.textContent='¿Seguro? Toca otra vez'}}
+ else if(b.id==='rmej'){card.hands=card.hands.filter(h=>!h.ej);boards=boards.filter(x=>card.hands.some(h=>h.id===x.hid));persist();saveCard();renderCard()}
+ else if(b.id==='save')publish();
+ else if(b.id==='bk'){const js=JSON.stringify({hands:card.hands.map(({_p,_k,...h})=>h)});
+  $('#bkbox').innerHTML=$('#bkbox').innerHTML?'':`<div class="box"><h3 style="font-size:18px">Copia de seguridad</h3><p class="small mut">Copia este texto y guárdalo (en una nota o un correo). Para restaurar, pega aquí una copia y toca "Restaurar".</p><textarea id="bkt">${esc(js)}</textarea><div class="row2"><button id="bkc">Copiar</button><button id="bkr">Restaurar desde el texto</button></div><p id="bkm" class="small"></p></div>`}
+ else if(b.id==='bkc'){navigator.clipboard?.writeText($('#bkt').value).then(()=>$('#bkm').textContent='Copiado.',()=>{$('#bkt').select();$('#bkm').textContent='Selecciona el texto y cópialo a mano.'})}
+ else if(b.id==='bkr'){try{const o=JSON.parse($('#bkt').value);if(!Array.isArray(o.hands))throw 0;card.hands=o.hands.filter(h=>h&&typeof h.pat==='string').map(h=>({id:String(h.id||'h'+Math.random().toString(36).slice(2)),sec:String(h.sec||''),pat:String(h.pat),num:['fijo','serie','par'].includes(h.num)?h.num:'fijo',tipo:h.tipo==='C'?'C':'X',pts:String(h.pts||''),nota:String(h.nota||''),ej:!!h.ej}));saveCard();$('#bkbox').innerHTML='';renderCard()}catch(e){$('#bkm').textContent='Ese texto no es una copia válida.'}}
+});
+document.addEventListener('keydown',ev=>{if((ev.key==='Enter'||ev.key===' ')&&ev.target.classList?.contains('t')){ev.preventDefault();act(ev.target)}});
+document.addEventListener('input',ev=>{if(['e-pat','e-num'].includes(ev.target.id))prev();if(ev.target.id==='qt')qprev();if(ev.target.id==='q')renderChoose()});
+document.addEventListener('change',ev=>{if(ev.target.id==='e-num')prev()});
+route();
+}
+</script>
+<script>if("serviceWorker"in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))</script>
+</body>
+</html>
